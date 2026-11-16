@@ -74,6 +74,11 @@ class MediaSliderView(context: Context) : ConstraintLayout(context) {
 
     /** Asked when the "Favorite" button of the info panel is pressed; the host toggles the favorite. */
     var onToggleFavoriteRequested: (() -> Unit)? = null
+    var onSendWhatsAppRequested: (() -> Unit)? = null
+        set(value) {
+            field = value
+            infoPanel?.setWhatsAppButtonVisible(value != null)
+        }
 
     // Callback para avisar al exterior
     var onFavoriteStateChanged: ((SliderItemViewHolder, Boolean) -> Unit)? = null
@@ -409,6 +414,8 @@ class MediaSliderView(context: Context) : ConstraintLayout(context) {
             closeInfoPanel()
             toggleSlideshow(true)
         }
+        panel.onSendWhatsAppClick = { onSendWhatsAppRequested?.invoke() }
+        panel.setWhatsAppButtonVisible(onSendWhatsAppRequested != null)
         infoPanel = panel
         // photo area keeps a small gap to the panel
         infoPanelReservedPx = ((style.panelWidthDp + style.panelMarginDp + style.photoGapDp) * density).toInt()

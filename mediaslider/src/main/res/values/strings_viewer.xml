@@ -3,5 +3,6 @@
     <string name="viewer_favorite">Favorite</string>
     <string name="viewer_in_favorites">In favorites</string>
     <string name="viewer_start_slideshow">Start slideshow</string>
+    <string name="viewer_send_whatsapp">Send to WhatsApp</string>
     <string name="viewer_details">Details</string>
 </resources>

@@ -183,10 +183,12 @@ class ViewerInfoPill(context: Context, private val style: ViewerStyle) : LinearL
 class ViewerInfoPanel(context: Context, private val style: ViewerStyle) : LinearLayout(context) {
     var onFavoriteClick: (() -> Unit)? = null
     var onSlideshowClick: (() -> Unit)? = null
+    var onSendWhatsAppClick: (() -> Unit)? = null
 
     private val blocks = LinearLayout(context)
     private val favoriteButton = PanelButton(context, style)
     private val slideshowButton = PanelButton(context, style)
+    private val whatsappButton = PanelButton(context, style)
 
     init {
         orientation = VERTICAL
@@ -226,6 +228,9 @@ class ViewerInfoPanel(context: Context, private val style: ViewerStyle) : Linear
             setMargins(-ring, 0, -ring, gap - 2 * ring)
         })
         addView(slideshowButton, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+            setMargins(-ring, 0, -ring, gap - 2 * ring)
+        })
+        addView(whatsappButton, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
             setMargins(-ring, 0, -ring, -ring)
         })
         clipChildren = false
@@ -234,13 +239,24 @@ class ViewerInfoPanel(context: Context, private val style: ViewerStyle) : Linear
         favoriteButton.setOnClickListener { onFavoriteClick?.invoke() }
         slideshowButton.setOnClickListener { onSlideshowClick?.invoke() }
         slideshowButton.set(R.drawable.ic_viewer_play, context.getString(R.string.viewer_start_slideshow), primary = false)
+        whatsappButton.setOnClickListener { onSendWhatsAppClick?.invoke() }
+        whatsappButton.set(R.drawable.ic_viewer_send, context.getString(R.string.viewer_send_whatsapp), primary = false)
+        whatsappButton.visibility = GONE
 
-        // keep focus navigation inside the two buttons
+        // keep focus navigation inside the panel buttons
         favoriteButton.id = View.generateViewId()
         slideshowButton.id = View.generateViewId()
+        whatsappButton.id = View.generateViewId()
         favoriteButton.nextFocusDownId = slideshowButton.id
         slideshowButton.nextFocusUpId = favoriteButton.id
         slideshowButton.nextFocusDownId = slideshowButton.id
+        whatsappButton.nextFocusUpId = slideshowButton.id
+        whatsappButton.nextFocusDownId = whatsappButton.id
+    }
+
+    fun setWhatsAppButtonVisible(visible: Boolean) {
+        whatsappButton.visibility = if (visible) VISIBLE else GONE
+        slideshowButton.nextFocusDownId = if (visible) whatsappButton.id else slideshowButton.id
     }
 
     fun focusFirstButton() {
@@ -249,7 +265,7 @@ class ViewerInfoPanel(context: Context, private val style: ViewerStyle) : Linear
 
     fun isFirstButtonFocused(): Boolean = favoriteButton.isFocused
 
-    fun isAnyButtonFocused(): Boolean = favoriteButton.isFocused || slideshowButton.isFocused
+    fun isAnyButtonFocused(): Boolean = favoriteButton.isFocused || slideshowButton.isFocused || whatsappButton.isFocused
 
     /** Refreshes the content for [item]. */
     fun bind(item: SliderItem) {
